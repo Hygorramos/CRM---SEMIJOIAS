@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Joia CRM — Gestão para Loja de Semijoias</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0E0C09;
+  --surface:#17130E;
+  --surface2:#1E1913;
+  --border:#2C2519;
+  --border-soft:#231D14;
+  --gold:#E2BE6C;
+  --gold-deep:#B08D3E;
+  --gold-soft:rgba(226,190,108,.12);
+  --text:#F3EDE0;
+  --muted:#9C917C;
+  --green:#7FBF8E;
+  --green-bg:rgba(127,191,142,.12);
+  --red:#D98A7E;
+  --red-bg:rgba(217,138,126,.12);
+  --blue:#8FB4D9;
+  --blue-bg:rgba(143,180,217,.12);
+  --radius:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;font-size:15px;min-height:100vh}
+h1,h2,h3,.display{font-family:'Fraunces',serif}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:14px;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px 12px;width:100%;outline:none;transition:border .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--gold-deep)}
+label{display:block;font-size:12px;color:var(--muted);margin:12px 0 5px;text-transform:uppercase;letter-spacing:.08em}
+::placeholder{color:#5C5443}
+
+/* LAYOUT */
+.app{display:flex;min-height:100vh}
+.sidebar{width:230px;background:var(--surface);border-right:1px solid var(--border-soft);padding:22px 14px;position:fixed;top:0;bottom:0;left:0;display:flex;flex-direction:column;gap:4px;z-index:50}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 20px;border-bottom:1px solid var(--border-soft);margin-bottom:14px}
+.brand .gem{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--gold),var(--gold-deep));display:flex;align-items:center;justify-content:center;font-size:17px;color:#1A1508}
+.brand h1{font-size:19px;font-weight:600;letter-spacing:.02em}
+.brand small{display:block;font-family:'Outfit';font-size:10px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
+.nav-btn{display:flex;align-items:center;gap:11px;width:100%;background:none;border:none;color:var(--muted);padding:11px 12px;border-radius:10px;font-size:14px;font-weight:500;text-align:left;transition:.15s}
+.nav-btn:hover{color:var(--text);background:var(--surface2)}
+.nav-btn.active{color:var(--gold);background:var(--gold-soft)}
+.nav-btn .ico{width:20px;text-align:center;font-size:15px}
+.sidebar .foot{margin-top:auto;padding:12px 10px;font-size:11px;color:#5C5443;line-height:1.5}
+.sidebar .foot b{color:var(--gold-deep)}
+
+.main{flex:1;margin-left:230px;padding:28px 32px 60px;max-width:1240px}
+.topbar{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:26px;flex-wrap:wrap}
+.topbar h2{font-size:27px;font-weight:600}
+.topbar p{color:var(--muted);font-size:13px;margin-top:3px}
+
+/* COMPONENTS */
+.btn{background:linear-gradient(135deg,var(--gold),var(--gold-deep));color:#1A1508;border:none;padding:11px 18px;border-radius:10px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:7px;transition:.15s}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn.ghost:hover{border-color:var(--gold-deep);color:var(--gold)}
+.btn.sm{padding:7px 12px;font-size:12.5px;border-radius:8px}
+.btn.danger{background:var(--red-bg);color:var(--red);border:1px solid transparent}
+.btn.wa{background:var(--green-bg);color:var(--green);border:1px solid transparent}
+.btn.wa:hover{border-color:var(--green)}
+
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+
+.card{background:var(--surface);border:1px solid var(--border-soft);border-radius:var(--radius);padding:20px}
+.card h3{font-size:16px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.kpi{position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),transparent)}
+.kpi .lbl{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.kpi .val{font-family:'Fraunces',serif;font-size:29px;font-weight:600;margin-top:6px;color:var(--text)}
+.kpi .sub{font-size:12px;color:var(--muted);margin-top:5px}
+.kpi .val.gold{color:var(--gold)}
+
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:11.5px;font-weight:600}
+.b-gold{background:var(--gold-soft);color:var(--gold)}
+.b-green{background:var(--green-bg);color:var(--green)}
+.b-red{background:var(--red-bg);color:var(--red)}
+.b-blue{background:var(--blue-bg);color:var(--blue)}
+.b-mut{background:var(--surface2);color:var(--muted)}
+
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;padding:10px 12px;border-bottom:1px solid var(--border);font-weight:600}
+td{padding:12px;border-bottom:1px solid var(--border-soft);font-size:14px;vertical-align:middle}
+tr:hover td{background:var(--surface2)}
+.t-actions{display:flex;gap:6px;justify-content:flex-end}
+.icon-btn{background:var(--surface2);border:1px solid var(--border);color:var(--muted);width:31px;height:31px;border-radius:8px;font-size:13px;transition:.15s}
+.icon-btn:hover{color:var(--gold);border-color:var(--gold-deep)}
+.icon-btn.del:hover{color:var(--red);border-color:var(--red)}
+.icon-btn.wa{color:var(--green)}
+
+.empty{text-align:center;padding:44px 20px;color:var(--muted)}
+.empty .big{font-size:34px;margin-bottom:10px}
+.empty p{font-size:13.5px;max-width:340px;margin:0 auto;line-height:1.6}
+
+/* BARS / CHART */
+.bar-row{display:flex;align-items:center;gap:12px;margin-bottom:11px}
+.bar-row .bl{width:110px;font-size:12.5px;color:var(--muted);flex-shrink:0}
+.bar-row .track{flex:1;height:9px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.bar-row .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold-deep),var(--gold));transition:width .5s}
+.bar-row .bv{width:100px;text-align:right;font-size:12.5px;font-weight:600;flex-shrink:0}
+.cols{display:flex;align-items:flex-end;gap:10px;height:150px;padding-top:10px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;justify-content:flex-end}
+.col .stick{width:100%;max-width:44px;background:linear-gradient(180deg,var(--gold),var(--gold-deep));border-radius:6px 6px 3px 3px;min-height:3px;transition:height .5s}
+.col .cl{font-size:10.5px;color:var(--muted);text-transform:uppercase}
+.col .cv{font-size:11px;font-weight:600;color:var(--gold)}
+.meta-track{height:12px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-top:10px}
+.meta-fill{height:100%;background:linear-gradient(90deg,var(--gold-deep),var(--gold));border-radius:99px;transition:width .6s}
+
+/* KANBAN */
+.kanban{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;align-items:start}
+.kcol{background:var(--surface);border:1px solid var(--border-soft);border-radius:var(--radius);padding:13px;min-height:220px}
+.kcol.dragover{border-color:var(--gold-deep);background:var(--surface2)}
+.kcol h4{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:12px;font-family:'Outfit'}
+.kcard{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:9px;cursor:grab;transition:.15s}
+.kcard:hover{border-color:var(--gold-deep)}
+.kcard .kn{font-weight:600;font-size:13.5px}
+.kcard .ki{font-size:12px;color:var(--muted);margin-top:3px}
+.kcard .kv{font-size:12.5px;color:var(--gold);font-weight:600;margin-top:5px}
+.kcard .krow{display:flex;gap:5px;margin-top:9px}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(8,6,3,.75);backdrop-filter:blur(3px);display:none;align-items:flex-start;justify-content:center;z-index:100;padding:40px 16px;overflow-y:auto}
+.overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;width:100%;max-width:520px;padding:26px}
+.modal h3{font-size:20px;margin-bottom:4px}
+.modal .msub{font-size:13px;color:var(--muted)}
+.modal .mfoot{display:flex;gap:10px;justify-content:flex-end;margin-top:22px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.item-line{display:grid;grid-template-columns:1fr 70px 32px;gap:8px;margin-top:8px;align-items:center}
+
+/* TOAST */
+#toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--surface2);border:1px solid var(--gold-deep);color:var(--gold);padding:12px 22px;border-radius:12px;font-size:14px;font-weight:500;opacity:0;transition:.3s;z-index:200;pointer-events:none}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.search-bar{max-width:320px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.filters select,.filters input{width:auto;min-width:160px}
+.tag-vip{color:var(--gold)}
+.low-stock{color:var(--red);font-weight:600}
+.menu-toggle{display:none;position:fixed;top:14px;left:14px;z-index:60;background:var(--surface);border:1px solid var(--border);color:var(--gold);width:42px;height:42px;border-radius:10px;font-size:18px}
+
+@media(max-width:1000px){
+  .g4{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:1fr 1fr}
+  .kanban{grid-template-columns:1fr;}
+}
+@media(max-width:760px){
+  .sidebar{transform:translateX(-100%);transition:.25s}
+  .sidebar.open{transform:translateX(0)}
+  .menu-toggle{display:block}
+  .main{margin-left:0;padding:70px 16px 50px}
+  .g4,.g3,.g2{grid-template-columns:1fr}
+  .row2{grid-template-columns:1fr}
+  table{display:block;overflow-x:auto;white-space:nowrap}
+}
+</style>
+</head>
+<body>
+
+<button class="menu-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="gem">◆</div>
+      <div>
+        <h1 id="brandName">Joia CRM</h1>
+        <small>Gestão de Semijoias</small>
+      </div>
+    </div>
+    <button class="nav-btn active" data-view="dashboard" onclick="go('dashboard')"><span class="ico">◈</span> Dashboard</button>
+    <button class="nav-btn" data-view="vendas" onclick="go('vendas')"><span class="ico">✦</span> Vendas</button>
+    <button class="nav-btn" data-view="clientes" onclick="go('clientes')"><span class="ico">♕</span> Clientes</button>
+    <button class="nav-btn" data-view="produtos" onclick="go('produtos')"><span class="ico">◇</span> Produtos & Estoque</button>
+    <button class="nav-btn" data-view="funil" onclick="go('funil')"><span class="ico">➤</span> Funil de Leads</button>
+    <button class="nav-btn" data-view="relacionamento" onclick="go('relacionamento')"><span class="ico">♥</span> Relacionamento</button>
+    <button class="nav-btn" data-view="config" onclick="go('config')"><span class="ico">⚙</span> Configurações</button>
+    <div class="foot">Desenvolvido por <b>FLOW Up's</b><br>Tráfego • Sites • Sistemas</div>
+  </aside>
+
+  <main class="main" id="main"></main>
+</div>
+
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalBox"></div>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ============ ESTADO ============ */
+const LS_KEY = 'crm_semijoias_v1';
+const CATEGORIAS = ['Brincos','Colares','Anéis','Pulseiras','Tornozeleiras','Conjuntos','Piercings','Outros'];
+const ORIGENS = ['Instagram Orgânico','Tráfego Pago','Indicação','WhatsApp','Loja Física','Feira/Evento','Outro'];
+const PAGAMENTOS = ['Pix','Cartão Crédito','Cartão Débito','Dinheiro','Crediário/Fiado'];
+const ETAPAS = [
+  {id:'novo', nome:'Novo Lead'},
+  {id:'contato', nome:'Em Contato'},
+  {id:'negociando', nome:'Negociando'},
+  {id:'fechado', nome:'Fechado ✦'},
+  {id:'perdido', nome:'Perdido'}
+];
+
+let S = load();
+function load(){
+  try{ const d = JSON.parse(localStorage.getItem(LS_KEY)); if(d) return d; }catch(e){}
+  return seed();
+}
+function save(){ localStorage.setItem(LS_KEY, JSON.stringify(S)); }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+function seed(){
+  const hoje = new Date();
+  const mAtras = n => { const d=new Date(); d.setDate(d.getDate()-n); return d.toISOString().slice(0,10); };
+  const c1=uid(), c2=uid(), c3=uid();
+  const p1=uid(), p2=uid(), p3=uid(), p4=uid();
+  return {
+    config:{ loja:'Joia CRM', meta:10000, whatsLoja:'' },
+    clientes:[
+      {id:c1, nome:'Maria Fernanda', whats:'98988776655', aniversario: hoje.toISOString().slice(0,4)+'-'+String(hoje.getMonth()+1).padStart(2,'0')+'-15', origem:'Tráfego Pago', tag:'VIP', obs:'Prefere peças douradas delicadas', createdAt:mAtras(90)},
+      {id:c2, nome:'Ana Clara Sousa', whats:'98987654321', aniversario:'1995-03-22', origem:'Instagram Orgânico', tag:'', obs:'', createdAt:mAtras(75)},
+      {id:c3, nome:'Juliana Ribeiro', whats:'98991234567', aniversario:'1990-11-08', origem:'Indicação', tag:'', obs:'Indicada pela Maria Fernanda', createdAt:mAtras(20)}
+    ],
+    produtos:[
+      {id:p1, nome:'Brinco Argola Cravejada', categoria:'Brincos', codigo:'BR-001', custo:18, preco:59.9, estoque:12, garantia:12},
+      {id:p2, nome:'Colar Ponto de Luz', categoria:'Colares', codigo:'CO-001', custo:22, preco:79.9, estoque:8, garantia:12},
+      {id:p3, nome:'Anel Solitário Zircônia', categoria:'Anéis', codigo:'AN-001', custo:15, preco:49.9, estoque:3, garantia:6},
+      {id:p4, nome:'Conjunto Coração Banho Ouro', categoria:'Conjuntos', codigo:'CJ-001', custo:38, preco:129.9, estoque:6, garantia:12}
+    ],
+    vendas:[
+      {id:uid(), clienteId:c1, itens:[{produtoId:p4, qtd:1, preco:129.9}], total:129.9, pagamento:'Pix', origem:'Tráfego Pago', data:mAtras(6)},
+      {id:uid(), clienteId:c2, itens:[{produtoId:p1, qtd:2, preco:59.9}], total:119.8, pagamento:'Cartão Crédito', origem:'Instagram Orgânico', data:mAtras(70)},
+      {id:uid(), clienteId:c3, itens:[{produtoId:p2, qtd:1, preco:79.9},{produtoId:p3, qtd:1, preco:49.9}], total:129.8, pagamento:'Pix', origem:'Indicação', data:mAtras(15)}
+    ],
+    leads:[
+      {id:uid(), nome:'Patrícia Lima', whats:'98999887766', interesse:'Conjunto para presente', origem:'Tráfego Pago', etapa:'negociando', valor:150, createdAt:mAtras(3)},
+      {id:uid(), nome:'Camila Torres', whats:'98988112233', interesse:'Brincos argola', origem:'Instagram Orgânico', etapa:'novo', valor:60, createdAt:mAtras(1)}
+    ]
+  };
+}
+
+/* ============ HELPERS ============ */
+const R$ = v => (v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const fdata = d => { if(!d) return '—'; const [y,m,dd]=d.split('-'); return dd+'/'+m+'/'+y; };
+const esc = s => (s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cliente = id => S.clientes.find(c=>c.id===id);
+const produto = id => S.produtos.find(p=>p.id===id);
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2400); }
+function waLink(num, msg){ const n=(num||'').replace(/\D/g,''); return 'https://wa.me/55'+n+'?text='+encodeURIComponent(msg); }
+function mesAtual(d){ const h=new Date(); const x=new Date(d+'T12:00:00'); return x.getMonth()===h.getMonth() && x.getFullYear()===h.getFullYear(); }
+function ultimaCompra(cid){ const vs=S.vendas.filter(v=>v.clienteId===cid).sort((a,b)=>b.data.localeCompare(a.data)); return vs[0]||null; }
+function totalCliente(cid){ return S.vendas.filter(v=>v.clienteId===cid).reduce((s,v)=>s+v.total,0); }
+function diasDesde(d){ return Math.floor((new Date() - new Date(d+'T12:00:00'))/86400000); }
+
+/* ============ NAVEGAÇÃO ============ */
+let VIEW = 'dashboard';
+function go(v){
+  VIEW = v;
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.view===v));
+  document.querySelector('.sidebar').classList.remove('open');
+  render();
+}
+function render(){
+  const el = document.getElementById('main');
+  const views = {dashboard:rDashboard, vendas:rVendas, clientes:rClientes, produtos:rProdutos, funil:rFunil, relacionamento:rRelacionamento, config:rConfig};
+  el.innerHTML = views[VIEW]();
+}
+
+/* ============ DASHBOARD ============ */
+function rDashboard(){
+  const vm = S.vendas.filter(v=>mesAtual(v.data));
+  const fat = vm.reduce((s,v)=>s+v.total,0);
+  const ticket = vm.length ? fat/vm.length : 0;
+  const meta = S.config.meta||0;
+  const pct = meta ? Math.min(100, fat/meta*100) : 0;
+  const nivers = aniversariantesDoMes().length;
+  const baixo = S.produtos.filter(p=>p.estoque<=3).length;
+  const leadsAtivos = S.leads.filter(l=>!['fechado','perdido'].includes(l.etapa)).length;
+
+  // faturamento por origem (mês)
+  const porOrigem = {};
+  vm.forEach(v=>{ porOrigem[v.origem]=(porOrigem[v.origem]||0)+v.total; });
+  const maxO = Math.max(1,...Object.values(porOrigem));
+  const origemHTML = Object.entries(porOrigem).sort((a,b)=>b[1]-a[1]).map(([o,v])=>`
+    <div class="bar-row">
+      <div class="bl">${esc(o)}</div>
+      <div class="track"><div class="fill" style="width:${v/maxO*100}%"></div></div>
+      <div class="bv">${R$(v)}</div>
+    </div>`).join('') || `<div class="empty" style="padding:20px"><p>Nenhuma venda registrada este mês. Registre a primeira venda pra ver de onde vem o seu dinheiro. 💰</p></div>`;
+
+  // últimos 6 meses
+  const meses=[]; 
+  for(let i=5;i>=0;i--){
+    const d=new Date(); d.setMonth(d.getMonth()-i);
+    const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+    const lbl=d.toLocaleDateString('pt-BR',{month:'short'}).replace('.','');
+    const tot=S.vendas.filter(v=>v.data.startsWith(key)).reduce((s,v)=>s+v.total,0);
+    meses.push({lbl,tot});
+  }
+  const maxM = Math.max(1,...meses.map(m=>m.tot));
+  const colsHTML = meses.map(m=>`
+    <div class="col">
+      <div class="cv">${m.tot? 'R$'+Math.round(m.tot):''}</div>
+      <div class="stick" style="height:${m.tot/maxM*100}%"></div>
+      <div class="cl">${m.lbl}</div>
+    </div>`).join('');
+
+  // top produtos (all time)
+  const cnt={};
+  S.vendas.forEach(v=>v.itens.forEach(i=>{ cnt[i.produtoId]=(cnt[i.produtoId]||0)+i.qtd; }));
+  const top = Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5);
+
+  return `
+  <div class="topbar">
+    <div><h2>Dashboard</h2><p>Visão geral de ${new Date().toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</p></div>
+    <button class="btn" onclick="modalVenda()">✦ Nova Venda</button>
+  </div>
+
+  <div class="grid g4">
+    <div class="card kpi"><div class="lbl">Faturamento do mês</div><div class="val gold">${R$(fat)}</div><div class="sub">${vm.length} venda${vm.length!==1?'s':''} registrada${vm.length!==1?'s':''}</div></div>
+    <div class="card kpi"><div class="lbl">Ticket médio</div><div class="val">${R$(ticket)}</div><div class="sub">por venda este mês</div></div>
+    <div class="card kpi"><div class="lbl">Leads no funil</div><div class="val">${leadsAtivos}</div><div class="sub">${nivers} aniversariante${nivers!==1?'s':''} este mês 🎂</div></div>
+    <div class="card kpi"><div class="lbl">Alerta de estoque</div><div class="val ${baixo?'':''}" style="${baixo?'color:var(--red)':''}">${baixo}</div><div class="sub">produto${baixo!==1?'s':''} com 3 un. ou menos</div></div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3>🎯 Meta do mês — ${R$(meta)}</h3>
+    <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted)"><span>${R$(fat)} alcançado</span><span>${pct.toFixed(0)}%</span></div>
+    <div class="meta-track"><div class="meta-fill" style="width:${pct}%"></div></div>
+  </div>
+
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card">
+      <h3>📊 Faturamento por Origem <span class="badge b-gold">mês atual</span></h3>
+      ${origemHTML}
+      <p style="font-size:12px;color:var(--muted);margin-top:12px">Use esse painel pra saber quanto o tráfego pago está devolvendo em vendas reais.</p>
+    </div>
+    <div class="card">
+      <h3>📈 Últimos 6 meses</h3>
+      <div class="cols">${colsHTML}</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3>🏆 Produtos mais vendidos</h3>
+    ${top.length ? `<table><thead><tr><th>Produto</th><th>Categoria</th><th>Unidades vendidas</th><th>Estoque atual</th></tr></thead><tbody>
+      ${top.map(([pid,q])=>{ const p=produto(pid); if(!p) return ''; return `<tr><td><b>${esc(p.nome)}</b></td><td>${esc(p.categoria)}</td><td>${q}</td><td class="${p.estoque<=3?'low-stock':''}">${p.estoque} un.</td></tr>`; }).join('')}
+    </tbody></table>` : `<div class="empty"><p>Sem vendas ainda. Os campeões de venda vão aparecer aqui.</p></div>`}
+  </div>`;
+}
+
+/* ============ CLIENTES ============ */
+let buscaCli = '';
+function rClientes(){
+  const lista = S.clientes
+    .filter(c=>c.nome.toLowerCase().includes(buscaCli.toLowerCase()))
+    .sort((a,b)=>a.nome.localeCompare(b.nome));
+  return `
+  <div class="topbar">
+    <div><h2>Clientes</h2><p>${S.clientes.length} cliente${S.clientes.length!==1?'s':''} cadastrado${S.clientes.length!==1?'s':''}</p></div>
+    <button class="btn" onclick="modalCliente()">+ Novo Cliente</button>
+  </div>
+  <div class="filters">
+    <input class="search-bar" placeholder="🔍 Buscar cliente..." value="${esc(buscaCli)}" oninput="buscaCli=this.value;render();this===document.activeElement||0" onkeyup="buscaCli=this.value;render()">
+  </div>
+  <div class="card" style="padding:6px 0">
+  ${lista.length ? `<table><thead><tr><th>Nome</th><th>WhatsApp</th><th>Aniversário</th><th>Origem</th><th>Total comprado</th><th>Última compra</th><th style="text-align:right">Ações</th></tr></thead><tbody>
+    ${lista.map(c=>{
+      const uc = ultimaCompra(c.id);
+      return `<tr>
+        <td><b>${c.tag==='VIP'?'<span class="tag-vip">♕</span> ':''}${esc(c.nome)}</b>${c.obs?`<div style="font-size:12px;color:var(--muted)">${esc(c.obs)}</div>`:''}</td>
+        <td>${esc(c.whats)||'—'}</td>
+        <td>${c.aniversario?fdata(c.aniversario).slice(0,5):'—'}</td>
+        <td><span class="badge ${c.origem==='Tráfego Pago'?'b-gold':'b-mut'}">${esc(c.origem)}</span></td>
+        <td><b>${R$(totalCliente(c.id))}</b></td>
+        <td>${uc?fdata(uc.data):'<span class="badge b-blue">nunca comprou</span>'}</td>
+        <td><div class="t-actions">
+          ${c.whats?`<a class="icon-btn wa" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none" target="_blank" href="${waLink(c.whats,'Oi '+c.nome.split(' ')[0]+'! Tudo bem? 💛 Aqui é da '+(S.config.loja||'loja')+'!')}" title="WhatsApp">✆</a>`:''}
+          <button class="icon-btn" onclick="modalCliente('${c.id}')" title="Editar">✎</button>
+          <button class="icon-btn del" onclick="delCliente('${c.id}')" title="Excluir">✕</button>
+        </div></td>
+      </tr>`;
+    }).join('')}
+  </tbody></table>` : `<div class="empty"><div class="big">♕</div><p>Nenhum cliente encontrado. Cadastre sua primeira cliente e comece a construir seu relacionamento.</p></div>`}
+  </div>`;
+}
+function modalCliente(id){
+  const c = id ? cliente(id) : {nome:'',whats:'',aniversario:'',origem:ORIGENS[0],tag:'',obs:''};
+  openModal(`
+    <h3>${id?'Editar':'Nova'} Cliente</h3>
+    <p class="msub">Quanto mais completo o cadastro, melhor o relacionamento.</p>
+    <label>Nome completo *</label><input id="f_nome" value="${esc(c.nome)}" placeholder="Ex: Maria Fernanda">
+    <div class="row2">
+      <div><label>WhatsApp (DDD + número)</label><input id="f_whats" value="${esc(c.whats)}" placeholder="98988776655"></div>
+      <div><label>Aniversário</label><input id="f_aniv" type="date" value="${c.aniversario||''}"></div>
+    </div>
+    <div class="row2">
+      <div><label>Origem</label><select id="f_origem">${ORIGENS.map(o=>`<option ${o===c.origem?'selected':''}>${o}</option>`).join('')}</select></div>
+      <div><label>Classificação</label><select id="f_tag"><option value="" ${!c.tag?'selected':''}>Normal</option><option value="VIP" ${c.tag==='VIP'?'selected':''}>♕ VIP</option></select></div>
+    </div>
+    <label>Observações</label><textarea id="f_obs" rows="2" placeholder="Preferências, estilo, tamanho de anel...">${esc(c.obs)}</textarea>
+    <div class="mfoot"><button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn" onclick="salvarCliente('${id||''}')">Salvar Cliente</button></div>
+  `);
+}
+function salvarCliente(id){
+  const nome = document.getElementById('f_nome').value.trim();
+  if(!nome) return toast('Informe o nome da cliente');
+  const dados = {
+    nome, whats:document.getElementById('f_whats').value.trim(),
+    aniversario:document.getElementById('f_aniv').value,
+    origem:document.getElementById('f_origem').value,
+    tag:document.getElementById('f_tag').value,
+    obs:document.getElementById('f_obs').value.trim()
+  };
+  if(id){ Object.assign(cliente(id), dados); }
+  else { S.clientes.push({id:uid(), createdAt:new Date().toISOString().slice(0,10), ...dados}); }
+  save(); closeModal(); render(); toast('Cliente salva ✦');
+}
+function delCliente(id){
+  if(!confirm('Excluir esta cliente? As vendas dela permanecem no histórico.')) return;
+  S.clientes = S.clientes.filter(c=>c.id!==id); save(); render(); toast('Cliente excluída');
+}
+
+/* ============ PRODUTOS ============ */
+let buscaProd='', filtroCat='';
+function rProdutos(){
+  const lista = S.produtos
+    .filter(p=>p.nome.toLowerCase().includes(buscaProd.toLowerCase()) && (!filtroCat||p.categoria===filtroCat))
+    .sort((a,b)=>a.nome.localeCompare(b.nome));
+  const valorEstoque = S.produtos.reduce((s,p)=>s+p.preco*p.estoque,0);
+  return `
+  <div class="topbar">
+    <div><h2>Produtos & Estoque</h2><p>${S.produtos.length} produtos • valor em estoque: <b style="color:var(--gold)">${R$(valorEstoque)}</b></p></div>
+    <button class="btn" onclick="modalProduto()">+ Novo Produto</button>
+  </div>
+  <div class="filters">
+    <input class="search-bar" placeholder="🔍 Buscar produto..." value="${esc(buscaProd)}" onkeyup="buscaProd=this.value;render()">
+    <select onchange="filtroCat=this.value;render()"><option value="">Todas categorias</option>${CATEGORIAS.map(c=>`<option ${c===filtroCat?'selected':''}>${c}</option>`).join('')}</select>
+  </div>
+  <div class="card" style="padding:6px 0">
+  ${lista.length ? `<table><thead><tr><th>Produto</th><th>Código</th><th>Categoria</th><th>Custo</th><th>Preço</th><th>Margem</th><th>Estoque</th><th>Garantia</th><th style="text-align:right">Ações</th></tr></thead><tbody>
+    ${lista.map(p=>{
+      const margem = p.preco ? ((p.preco-p.custo)/p.preco*100) : 0;
+      return `<tr>
+        <td><b>${esc(p.nome)}</b></td>
+        <td style="color:var(--muted)">${esc(p.codigo)||'—'}</td>
+        <td>${esc(p.categoria)}</td>
+        <td>${R$(p.custo)}</td>
+        <td><b style="color:var(--gold)">${R$(p.preco)}</b></td>
+        <td><span class="badge ${margem>=60?'b-green':margem>=40?'b-gold':'b-red'}">${margem.toFixed(0)}%</span></td>
+        <td class="${p.estoque<=3?'low-stock':''}">${p.estoque} un. ${p.estoque<=3?'⚠':''}</td>
+        <td>${p.garantia||0} meses</td>
+        <td><div class="t-actions">
+          <button class="icon-btn" onclick="modalProduto('${p.id}')" title="Editar">✎</button>
+          <button class="icon-btn del" onclick="delProduto('${p.id}')" title="Excluir">✕</button>
+        </div></td>
+      </tr>`;
+    }).join('')}
+  </tbody></table>` : `<div class="empty"><div class="big">◇</div><p>Nenhum produto encontrado. Cadastre suas peças com custo e preço para acompanhar a margem.</p></div>`}
+  </div>`;
+}
+function modalProduto(id){
+  const p = id ? produto(id) : {nome:'',categoria:CATEGORIAS[0],codigo:'',custo:'',preco:'',estoque:'',garantia:12};
+  openModal(`
+    <h3>${id?'Editar':'Novo'} Produto</h3>
+    <p class="msub">O sistema dá baixa automática no estoque a cada venda.</p>
+    <label>Nome da peça *</label><input id="f_pnome" value="${esc(p.nome)}" placeholder="Ex: Colar Ponto de Luz">
+    <div class="row2">
+      <div><label>Categoria</label><select id="f_pcat">${CATEGORIAS.map(c=>`<option ${c===p.categoria?'selected':''}>${c}</option>`).join('')}</select></div>
+      <div><label>Código / SKU</label><input id="f_pcod" value="${esc(p.codigo)}" placeholder="CO-002"></div>
+    </div>
+    <div class="row2">
+      <div><label>Custo (R$)</label><input id="f_pcusto" type="number" step="0.01" value="${p.custo}"></div>
+      <div><label>Preço de venda (R$)</label><input id="f_ppreco" type="number" step="0.01" value="${p.preco}"></div>
+    </div>
+    <div class="row2">
+      <div><label>Estoque (un.)</label><input id="f_pest" type="number" value="${p.estoque}"></div>
+      <div><label>Garantia do banho (meses)</label><input id="f_pgar" type="number" value="${p.garantia}"></div>
+    </div>
+    <div class="mfoot"><button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn" onclick="salvarProduto('${id||''}')">Salvar Produto</button></div>
+  `);
+}
+function salvarProduto(id){
+  const nome = document.getElementById('f_pnome').value.trim();
+  if(!nome) return toast('Informe o nome do produto');
+  const dados = {
+    nome, categoria:document.getElementById('f_pcat').value,
+    codigo:document.getElementById('f_pcod').value.trim(),
+    custo:parseFloat(document.getElementById('f_pcusto').value)||0,
+    preco:parseFloat(document.getElementById('f_ppreco').value)||0,
+    estoque:parseInt(document.getElementById('f_pest').value)||0,
+    garantia:parseInt(document.getElementById('f_pgar').value)||0
+  };
+  if(id){ Object.assign(produto(id), dados); }
+  else { S.produtos.push({id:uid(), ...dados}); }
+  save(); closeModal(); render(); toast('Produto salvo ✦');
+}
+function delProduto(id){
+  if(!confirm('Excluir este produto?')) return;
+  S.produtos = S.produtos.filter(p=>p.id!==id); save(); render(); toast('Produto excluído');
+}
+
+/* ============ VENDAS ============ */
+function rVendas(){
+  const lista = [...S.vendas].sort((a,b)=>b.data.localeCompare(a.data));
+  const fatTotal = lista.reduce((s,v)=>s+v.total,0);
+  return `
+  <div class="topbar">
+    <div><h2>Vendas</h2><p>${lista.length} venda${lista.length!==1?'s':''} • total histórico: <b style="color:var(--gold)">${R$(fatTotal)}</b></p></div>
+    <button class="btn" onclick="modalVenda()">✦ Nova Venda</button>
+  </div>
+  <div class="card" style="padding:6px 0">
+  ${lista.length ? `<table><thead><tr><th>Data</th><th>Cliente</th><th>Itens</th><th>Pagamento</th><th>Origem</th><th>Total</th><th style="text-align:right">Ações</th></tr></thead><tbody>
+    ${lista.map(v=>{
+      const c = cliente(v.clienteId);
+      const itens = v.itens.map(i=>{ const p=produto(i.produtoId); return (p?esc(p.nome):'produto removido')+' ×'+i.qtd; }).join('<br>');
+      return `<tr>
+        <td>${fdata(v.data)}</td>
+        <td><b>${c?esc(c.nome):'—'}</b></td>
+        <td style="font-size:13px">${itens}</td>
+        <td>${esc(v.pagamento)}</td>
+        <td><span class="badge ${v.origem==='Tráfego Pago'?'b-gold':'b-mut'}">${esc(v.origem)}</span></td>
+        <td><b style="color:var(--gold)">${R$(v.total)}</b></td>
+        <td><div class="t-actions">
+          <button class="icon-btn del" onclick="delVenda('${v.id}')" title="Excluir (devolve estoque)">✕</button>
+        </div></td>
+      </tr>`;
+    }).join('')}
+  </tbody></table>` : `<div class="empty"><div class="big">✦</div><p>Nenhuma venda registrada. Clique em "Nova Venda" pra registrar a primeira!</p></div>`}
+  </div>`;
+}
+let itensVenda = [];
+function modalVenda(){
+  if(!S.clientes.length) return toast('Cadastre uma cliente primeiro');
+  if(!S.produtos.length) return toast('Cadastre um produto primeiro');
+  itensVenda = [{produtoId:S.produtos[0].id, qtd:1}];
+  openModal(renderModalVenda());
+}
+function renderModalVenda(){
+  const total = itensVenda.reduce((s,i)=>{ const p=produto(i.produtoId); return s + (p?p.preco*i.qtd:0); },0);
+  return `
+    <h3>Nova Venda</h3>
+    <p class="msub">O estoque será baixado automaticamente.</p>
+    <label>Cliente *</label>
+    <select id="v_cli">${S.clientes.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('')}</select>
+    <label>Itens da venda</label>
+    <div id="v_itens">
+      ${itensVenda.map((it,ix)=>`
+        <div class="item-line">
+          <select onchange="itensVenda[${ix}].produtoId=this.value;refreshVenda()">
+            ${S.produtos.map(p=>`<option value="${p.id}" ${p.id===it.produtoId?'selected':''}>${esc(p.nome)} — ${R$(p.preco)} (${p.estoque} un.)</option>`).join('')}
+          </select>
+          <input type="number" min="1" value="${it.qtd}" onchange="itensVenda[${ix}].qtd=parseInt(this.value)||1;refreshVenda()">
+          <button class="icon-btn del" onclick="itensVenda.splice(${ix},1);refreshVenda()">✕</button>
+        </div>`).join('')}
+    </div>
+    <button class="btn ghost sm" style="margin-top:10px" onclick="itensVenda.push({produtoId:S.produtos[0].id,qtd:1});refreshVenda()">+ Adicionar item</button>
+    <div class="row2">
+      <div><label>Pagamento</label><select id="v_pag">${PAGAMENTOS.map(p=>`<option>${p}</option>`).join('')}</select></div>
+      <div><label>Origem da venda</label><select id="v_ori">${ORIGENS.map(o=>`<option>${o}</option>`).join('')}</select></div>
+    </div>
+    <label>Data</label><input id="v_data" type="date" value="${new Date().toISOString().slice(0,10)}">
+    <div style="margin-top:16px;padding:14px;background:var(--gold-soft);border-radius:10px;display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:13px;color:var(--muted)">TOTAL DA VENDA</span>
+      <span class="display" style="font-size:24px;font-weight:600;color:var(--gold)">${R$(total)}</span>
+    </div>
+    <div class="mfoot"><button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn" onclick="salvarVenda()">Registrar Venda ✦</button></div>
+  `;
+}
+function refreshVenda(){
+  const cli = document.getElementById('v_cli')?.value;
+  const pag = document.getElementById('v_pag')?.value;
+  const ori = document.getElementById('v_ori')?.value;
+  const dt = document.getElementById('v_data')?.value;
+  document.getElementById('modalBox').innerHTML = renderModalVenda();
+  if(cli) document.getElementById('v_cli').value = cli;
+  if(pag) document.getElementById('v_pag').value = pag;
+  if(ori) document.getElementById('v_ori').value = ori;
+  if(dt) document.getElementById('v_data').value = dt;
+}
+function salvarVenda(){
+  if(!itensVenda.length) return toast('Adicione pelo menos um item');
+  for(const it of itensVenda){
+    const p = produto(it.produtoId);
+    if(p && it.qtd > p.estoque && !confirm(`"${p.nome}" tem só ${p.estoque} un. em estoque. Registrar mesmo assim?`)) return;
+  }
+  const itens = itensVenda.map(it=>{ const p=produto(it.produtoId); return {produtoId:it.produtoId, qtd:it.qtd, preco:p?p.preco:0}; });
+  const total = itens.reduce((s,i)=>s+i.preco*i.qtd,0);
+  itens.forEach(i=>{ const p=produto(i.produtoId); if(p) p.estoque=Math.max(0,p.estoque-i.qtd); });
+  S.vendas.push({
+    id:uid(), clienteId:document.getElementById('v_cli').value, itens, total,
+    pagamento:document.getElementById('v_pag').value,
+    origem:document.getElementById('v_ori').value,
+    data:document.getElementById('v_data').value
+  });
+  save(); closeModal(); render(); toast('Venda registrada ✦ '+R$(total));
+}
+function delVenda(id){
+  if(!confirm('Excluir esta venda? O estoque dos itens será devolvido.')) return;
+  const v = S.vendas.find(x=>x.id===id);
+  v.itens.forEach(i=>{ const p=produto(i.produtoId); if(p) p.estoque+=i.qtd; });
+  S.vendas = S.vendas.filter(x=>x.id!==id); save(); render(); toast('Venda excluída');
+}
+
+/* ============ FUNIL ============ */
+function rFunil(){
+  return `
+  <div class="topbar">
+    <div><h2>Funil de Leads</h2><p>Arraste os cards entre as etapas. Lead fechado pode virar cliente com 1 clique.</p></div>
+    <button class="btn" onclick="modalLead()">+ Novo Lead</button>
+  </div>
+  <div class="kanban">
+    ${ETAPAS.map(et=>{
+      const leads = S.leads.filter(l=>l.etapa===et.id);
+      const soma = leads.reduce((s,l)=>s+(l.valor||0),0);
+      return `
+      <div class="kcol" ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="dropLead(event,'${et.id}');this.classList.remove('dragover')">
+        <h4><span>${et.nome}</span><span>${leads.length}${soma?' • '+R$(soma):''}</span></h4>
+        ${leads.map(l=>`
+          <div class="kcard" draggable="true" ondragstart="event.dataTransfer.setData('text','${l.id}')">
+            <div class="kn">${esc(l.nome)}</div>
+            <div class="ki">${esc(l.interesse)||''}</div>
+            <div class="ki" style="font-size:11px">${esc(l.origem)} • há ${diasDesde(l.createdAt)}d</div>
+            ${l.valor?`<div class="kv">${R$(l.valor)}</div>`:''}
+            <div class="krow">
+              ${l.whats?`<a class="btn wa sm" style="text-decoration:none" target="_blank" href="${waLink(l.whats,'Oi '+l.nome.split(' ')[0]+'! Vi seu interesse em '+(l.interesse||'nossas peças')+' 💛 Posso te mostrar as opções?')}">✆</a>`:''}
+              <button class="btn ghost sm" onclick="modalLead('${l.id}')">✎</button>
+              ${et.id==='fechado'?`<button class="btn sm" onclick="converterLead('${l.id}')">→ Cliente</button>`:''}
+              <button class="btn danger sm" onclick="delLead('${l.id}')">✕</button>
+            </div>
+          </div>`).join('')}
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+function dropLead(ev, etapa){
+  const id = ev.dataTransfer.getData('text');
+  const l = S.leads.find(x=>x.id===id);
+  if(l){ l.etapa=etapa; save(); render(); }
+}
+function modalLead(id){
+  const l = id ? S.leads.find(x=>x.id===id) : {nome:'',whats:'',interesse:'',origem:ORIGENS[1],etapa:'novo',valor:''};
+  openModal(`
+    <h3>${id?'Editar':'Novo'} Lead</h3>
+    <p class="msub">Todo contato que ainda não comprou entra aqui.</p>
+    <label>Nome *</label><input id="l_nome" value="${esc(l.nome)}">
+    <div class="row2">
+      <div><label>WhatsApp</label><input id="l_whats" value="${esc(l.whats)}" placeholder="98988776655"></div>
+      <div><label>Valor estimado (R$)</label><input id="l_valor" type="number" step="0.01" value="${l.valor}"></div>
+    </div>
+    <label>Interesse</label><input id="l_int" value="${esc(l.interesse)}" placeholder="Ex: Conjunto para presente">
+    <div class="row2">
+      <div><label>Origem</label><select id="l_ori">${ORIGENS.map(o=>`<option ${o===l.origem?'selected':''}>${o}</option>`).join('')}</select></div>
+      <div><label>Etapa</label><select id="l_etapa">${ETAPAS.map(e=>`<option value="${e.id}" ${e.id===l.etapa?'selected':''}>${e.nome}</option>`).join('')}</select></div>
+    </div>
+    <div class="mfoot"><button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn" onclick="salvarLead('${id||''}')">Salvar Lead</button></div>
+  `);
+}
+function salvarLead(id){
+  const nome = document.getElementById('l_nome').value.trim();
+  if(!nome) return toast('Informe o nome do lead');
+  const dados = {
+    nome, whats:document.getElementById('l_whats').value.trim(),
+    interesse:document.getElementById('l_int').value.trim(),
+    origem:document.getElementById('l_ori').value,
+    etapa:document.getElementById('l_etapa').value,
+    valor:parseFloat(document.getElementById('l_valor').value)||0
+  };
+  if(id){ Object.assign(S.leads.find(x=>x.id===id), dados); }
+  else { S.leads.push({id:uid(), createdAt:new Date().toISOString().slice(0,10), ...dados}); }
+  save(); closeModal(); render(); toast('Lead salvo ✦');
+}
+function delLead(id){
+  if(!confirm('Excluir este lead?')) return;
+  S.leads = S.leads.filter(l=>l.id!==id); save(); render(); toast('Lead excluído');
+}
+function converterLead(id){
+  const l = S.leads.find(x=>x.id===id);
+  S.clientes.push({id:uid(), nome:l.nome, whats:l.whats, aniversario:'', origem:l.origem, tag:'', obs:l.interesse?('Interesse inicial: '+l.interesse):'', createdAt:new Date().toISOString().slice(0,10)});
+  S.leads = S.leads.filter(x=>x.id!==id);
+  save(); render(); toast(l.nome.split(' ')[0]+' agora é cliente ♕');
+}
+
+/* ============ RELACIONAMENTO ============ */
+function aniversariantesDoMes(){
+  const m = new Date().getMonth()+1;
+  return S.clientes.filter(c=>c.aniversario && parseInt(c.aniversario.split('-')[1])===m);
+}
+function rRelacionamento(){
+  const nivers = aniversariantesDoMes().sort((a,b)=>a.aniversario.slice(8).localeCompare(b.aniversario.slice(8)));
+  const inativas = S.clientes.map(c=>{
+    const uc = ultimaCompra(c.id);
+    return {c, dias: uc ? diasDesde(uc.data) : null};
+  }).filter(x=>x.dias!==null && x.dias>=60).sort((a,b)=>b.dias-a.dias);
+  const loja = S.config.loja||'nossa loja';
+
+  return `
+  <div class="topbar">
+    <div><h2>Relacionamento</h2><p>Aniversários e recompra: onde mora o lucro escondido da loja. 💛</p></div>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <h3>🎂 Aniversariantes de ${new Date().toLocaleDateString('pt-BR',{month:'long'})}</h3>
+      ${nivers.length ? nivers.map(c=>`
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--border-soft)">
+          <div>
+            <b>${esc(c.nome)}</b> ${c.tag==='VIP'?'<span class="tag-vip">♕</span>':''}
+            <div style="font-size:12px;color:var(--muted)">Dia ${c.aniversario.slice(8)}</div>
+          </div>
+          ${c.whats?`<a class="btn wa sm" style="text-decoration:none" target="_blank" href="${waLink(c.whats,'Parabéns, '+c.nome.split(' ')[0]+'!! 🎉💛 A '+loja+' preparou um mimo especial de aniversário pra você: um desconto exclusivo válido essa semana. Quer ver as novidades?')}">✆ Enviar mimo</a>`:''}
+        </div>`).join('') : `<div class="empty"><p>Nenhum aniversário este mês.</p></div>`}
+    </div>
+    <div class="card">
+      <h3>🔄 Recompra — sem comprar há 60+ dias</h3>
+      ${inativas.length ? inativas.map(x=>`
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--border-soft)">
+          <div>
+            <b>${esc(x.c.nome)}</b>
+            <div style="font-size:12px;color:var(--muted)">Última compra há <b style="color:var(--red)">${x.dias} dias</b> • total: ${R$(totalCliente(x.c.id))}</div>
+          </div>
+          ${x.c.whats?`<a class="btn wa sm" style="text-decoration:none" target="_blank" href="${waLink(x.c.whats,'Oi '+x.c.nome.split(' ')[0]+'! 💛 Sentimos sua falta aqui na '+loja+'! Chegaram peças novas lindas que têm tudo a ver com você. Quer que eu te mande fotos?')}">✆ Reativar</a>`:''}
+        </div>`).join('') : `<div class="empty"><p>Nenhuma cliente inativa. Sua recompra está em dia! ✦</p></div>`}
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>💡 Dica FLOW Up's</h3>
+    <p style="font-size:14px;color:var(--muted);line-height:1.7">Clientes que já compraram custam <b style="color:var(--gold)">5x menos</b> pra converter do que leads frios. Rode uma campanha de remarketing só pra essa lista de recompra e use o aniversário como gancho criativo — cupom com nome da cliente converte muito no nicho de semijoias.</p>
+  </div>`;
+}
+
+/* ============ CONFIG ============ */
+function rConfig(){
+  return `
+  <div class="topbar"><div><h2>Configurações</h2><p>Personalize o sistema e faça backup dos seus dados.</p></div></div>
+  <div class="grid g2">
+    <div class="card">
+      <h3>⚙ Dados da loja</h3>
+      <label>Nome da loja</label><input id="cfg_loja" value="${esc(S.config.loja)}">
+      <label>Meta de faturamento mensal (R$)</label><input id="cfg_meta" type="number" value="${S.config.meta}">
+      <label>WhatsApp da loja (DDD + número)</label><input id="cfg_whats" value="${esc(S.config.whatsLoja)}">
+      <div class="mfoot" style="justify-content:flex-start"><button class="btn" onclick="salvarConfig()">Salvar Configurações</button></div>
+    </div>
+    <div class="card">
+      <h3>💾 Backup dos dados</h3>
+      <p style="font-size:13.5px;color:var(--muted);line-height:1.7;margin-bottom:16px">Os dados ficam salvos neste navegador. Exporte o backup regularmente (e antes de trocar de dispositivo) para não perder nada.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn ghost" onclick="exportar()">⬇ Exportar backup (.json)</button>
+        <button class="btn ghost" onclick="document.getElementById('cfg_file').click()">⬆ Importar backup</button>
+        <input type="file" id="cfg_file" accept=".json" style="display:none" onchange="importar(this)">
+      </div>
+      <div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--border-soft)">
+        <button class="btn danger" onclick="resetar()">🗑 Apagar todos os dados</button>
+      </div>
+    </div>
+  </div>`;
+}
+function salvarConfig(){
+  S.config.loja = document.getElementById('cfg_loja').value.trim() || 'Joia CRM';
+  S.config.meta = parseFloat(document.getElementById('cfg_meta').value)||0;
+  S.config.whatsLoja = document.getElementById('cfg_whats').value.trim();
+  document.getElementById('brandName').textContent = S.config.loja;
+  save(); render(); toast('Configurações salvas ✦');
+}
+function exportar(){
+  const blob = new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'backup-crm-semijoias-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click(); toast('Backup exportado ⬇');
+}
+function importar(input){
+  const f = input.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = e => {
+    try{
+      const d = JSON.parse(e.target.result);
+      if(!d.clientes || !d.produtos) throw 0;
+      S = d; save(); render();
+      document.getElementById('brandName').textContent = S.config.loja||'Joia CRM';
+      toast('Backup importado ✦');
+    }catch(err){ toast('Arquivo inválido'); }
+  };
+  r.readAsText(f);
+}
+function resetar(){
+  if(!confirm('Apagar TODOS os dados? Essa ação não pode ser desfeita.')) return;
+  if(!confirm('Tem certeza absoluta? Exporte um backup antes, se precisar.')) return;
+  localStorage.removeItem(LS_KEY); S = seed(); save(); render(); toast('Sistema reiniciado');
+}
+
+/* ============ MODAL ============ */
+function openModal(html){
+  document.getElementById('modalBox').innerHTML = html;
+  document.getElementById('overlay').classList.add('open');
+}
+function closeModal(){ document.getElementById('overlay').classList.remove('open'); }
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+
+/* ============ INIT ============ */
+document.getElementById('brandName').textContent = S.config.loja||'Joia CRM';
+render();
+</script>
+</body>
+</html>
